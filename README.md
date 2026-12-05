@@ -1,6 +1,6 @@
-# Reframe
+# Ghostframe
 
-Reframe is a React + Express review app for animation teams. Animators can upload an MP4, get a shareable review link, collect timestamped notes and frame annotations, translate vague feedback into actionable creative direction, and export a clean PDF report.
+Ghostframe is a review app built for how animation notes actually work. Animators upload an MP4, tag it with a pipeline stage and frame rate, and share a review link. Clients leave notes pinned to exact frames, and the animator can translate vague feedback into animation language and export a clean PDF report.
 
 ## Stack
 
@@ -40,10 +40,11 @@ The client no longer needs the Supabase browser SDK for playback. The server res
 
 Run these SQL files in the Supabase SQL editor:
 
-1. [supabase/translate_projects.sql](/Users/abiolabatiste/Documents/New%20project/supabase/translate_projects.sql)
-2. [supabase/video_annotations.sql](/Users/abiolabatiste/Documents/New%20project/supabase/video_annotations.sql)
-3. [supabase/timestamped_notes.sql](/Users/abiolabatiste/Documents/New%20project/supabase/timestamped_notes.sql)
-4. [supabase/saas_foundation.sql](/Users/abiolabatiste/Documents/New%20project/supabase/saas_foundation.sql)
+1. [supabase/translate_projects.sql](supabase/translate_projects.sql)
+2. [supabase/video_annotations.sql](supabase/video_annotations.sql)
+3. [supabase/timestamped_notes.sql](supabase/timestamped_notes.sql)
+4. [supabase/saas_foundation.sql](supabase/saas_foundation.sql)
+5. [supabase/animation_review.sql](supabase/animation_review.sql)
 
 The SaaS foundation adds workspace, client, subscription, project version,
 approval status, invite, task, and activity tables. Run it before using the new
@@ -65,6 +66,14 @@ npm run dev
 
 - Client: `http://localhost:5173`
 - API: `http://localhost:3001`
+
+## Animation focused features
+
+- **Frame accurate review.** Set the frame rate at upload. The player shows a frame counter, steps one frame at a time with the arrow keys (Shift steps ten), and slows playback to 0.5x or 0.25x. Notes are labeled with their frame number.
+- **Pipeline stages.** Each project is tagged storyboard, animatic, blocking, spline, polish, lighting, or render. Clients see what is and is not under review at that stage, so polish notes stop arriving at blocking.
+- **Stage aware Translate.** Client notes are rewritten as animation direction (timing, spacing, easing, anticipation, overlap, arcs) and flag notes that belong to a later stage.
+
+Frame numbers start at 0 and are derived from the project frame rate, so files with a variable frame rate can drift. Export constant frame rate video for review.
 
 ## Features
 
@@ -95,11 +104,11 @@ npm run build
 
 ## Desktop App Builds
 
-Reframe can also run as an Electron desktop app. The desktop app starts the
+Ghostframe can also run as an Electron desktop app. The desktop app starts the
 local Express server, opens the React review UI in a native window, and stores
 videos, projects, notes, annotations, and reports in the user's app data folder.
 No Supabase URL, Supabase key, or OpenAI key is required for the downloadable
-demo. If no OpenAI key is present, Reframe uses a local creative-direction
+demo. If no OpenAI key is present, Ghostframe uses a local creative-direction
 fallback for the Translate button.
 
 Run the desktop app locally:
@@ -125,7 +134,7 @@ commit a real `.env` file to GitHub.
 GitHub Actions will also build desktop artifacts whenever `main` is pushed. The
 workflow is in `.github/workflows/desktop-build.yml`, and completed desktop
 downloads appear under the workflow run's artifacts. For Windows, download
-`reframe-windows`, extract it, and run `Reframe.exe`.
+`ghostframe-windows`, extract it, and run `Ghostframe.exe`.
 
 ## Render Demo Deployment
 

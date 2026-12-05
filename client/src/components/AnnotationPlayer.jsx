@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ReviewNotesSidebar from './ReviewNotesSidebar.jsx';
 import VideoReviewStage from './VideoReviewStage.jsx';
 import { useAnnotationCanvas } from '../hooks/useAnnotationCanvas.js';
+import { useFramePosition } from '../hooks/useFramePosition.js';
 import { useReviewData } from '../hooks/useReviewData.js';
+import { DEFAULT_FPS, frameToSeekTime, timeToFrame, totalFrames } from '../lib/animation.js';
 import { getOrCreateReviewSessionId } from '../lib/reviewSession.js';
 
 export default function AnnotationPlayer({
   annotationBucketMs,
+  fps = DEFAULT_FPS,
   isOwner,
   openAiConfigured,
   ownerToken,
@@ -15,6 +18,8 @@ export default function AnnotationPlayer({
   videoUrl
 }) {
   const [sessionId] = useState(() => getOrCreateReviewSessionId());
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [duration, setDuration] = useState(0);
   const reviewData = useReviewData({ ownerToken, shareId });
   const annotationCanvas = useAnnotationCanvas({
     annotationBucketMs,
@@ -24,6 +29,88 @@ export default function AnnotationPlayer({
         ...annotation,
         sessionId
       })
+  });
+
+  const currentFrame = useFramePosition(annotationCanvas.videoRef, fps);
+  const lastFrame = Math.max(0, totalFrames(duration, fps) - 1);
+
+  useEffect(() => {
+    const video = annotationCanvas.videoRef.current;
+
+    if (!video) {
+      return undefined;
+    }
+
+    function readDuration() {
+      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+    }
+
+    readDuration();
+    video.addEventListener('loadedmetadata', readDuration);
+    video.addEventListener('durationchange', readDuration);
+
+    return () => {
+      video.removeEventListener('loadedmetadata', readDuration);
+      video.removeEventListener('durationchange', readDuration);
+    };
+  }, [annotationCanvas.videoRef]);
+
+  useEffect(() => {
+    const video = annotationCanvas.videoRef.current;
+
+    if (video) {
+      video.playbackRate = playbackRate;
+    }
+  }, [annotationCanvas.videoRef, playbackRate]);
+
+  function stepFrames(delta) {
+    const video = annotationCanvas.videoRef.current;
+
+    if (!video) {
+      return;
+    }
+
+    video.pause();
+
+    const targetFrame = Math.min(
+      lastFrame,
+      Math.max(0, timeToFrame(video.currentTime, fps) + delta)
+    );
+
+    video.currentTime = frameToSeekTime(targetFrame, fps);
+  }
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      const target = event.target;
+      const tagName = target?.tagName;
+
+      if (
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' ||
+        target?.isContentEditable ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const amount = event.shiftKey ? 10 : 1;
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepFrames(-amount);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepFrames(amount);
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
   async function handleNoteSubmit(noteText) {
@@ -60,16 +147,22 @@ export default function AnnotationPlayer({
           activeTool={annotationCanvas.activeTool}
           canvasContainerRef={annotationCanvas.canvasContainerRef}
           canvasRef={annotationCanvas.canvasRef}
+          currentFrame={currentFrame}
           currentTimestampMs={annotationCanvas.currentTimestampMs}
+          fps={fps}
           isPaused={annotationCanvas.isPaused}
+          lastFrame={lastFrame}
           onPause={() => {
             annotationCanvas.setIsPaused(true);
             annotationCanvas.syncTimeFromVideo();
           }}
           onPlay={() => annotationCanvas.setIsPaused(false)}
+          onPlaybackRateChange={setPlaybackRate}
           onResumePlayback={handleResumePlayback}
           onSeeked={annotationCanvas.syncTimeFromVideo}
+          onStepFrames={stepFrames}
           onToolSelect={annotationCanvas.setActiveTool}
+          playbackRate={playbackRate}
           videoRef={annotationCanvas.videoRef}
           videoUrl={videoUrl}
         />
@@ -82,8 +175,10 @@ export default function AnnotationPlayer({
           annotations={reviewData.annotations}
           annotationsCount={reviewData.annotations.length}
           currentBucket={annotationCanvas.currentBucket}
+          currentFrame={currentFrame}
           currentTimestampMs={annotationCanvas.currentTimestampMs}
           deletingAnnotationId={reviewData.deletingAnnotationId}
+          fps={fps}
           isOwner={isOwner}
           noteSavePending={reviewData.pendingNoteSaves > 0}
           notes={reviewData.notes}

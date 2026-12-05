@@ -28,6 +28,8 @@ const PROJECT_SELECT_COLUMNS = [
   'brand_accent',
   'status',
   'version_label',
+  'stage',
+  'fps',
   'due_at',
   'download_enabled',
   'link_expires_at',
@@ -54,7 +56,7 @@ function createServiceSetupError(message) {
 function requireSupabaseConfiguration() {
   if (!adminSupabase) {
     throw createServiceSetupError(
-      'Supabase is not configured. Reframe is running in local desktop mode.'
+      'Supabase is not configured. Ghostframe is running in local desktop mode.'
     );
   }
 }
@@ -137,6 +139,8 @@ function mapProjectRecord(record, { includeOwnerToken = false } = {}) {
     brandAccent: record.brand_accent ?? '#d6a15f',
     status: record.status ?? 'in_review',
     versionLabel: record.version_label ?? 'Version 1',
+    stage: record.stage ?? 'blocking',
+    fps: Number(record.fps ?? 24),
     dueAt: record.due_at ?? null,
     downloadEnabled: Boolean(record.download_enabled ?? false),
     linkExpiresAt: record.link_expires_at ?? null,
@@ -188,10 +192,12 @@ export async function createProject({
   clientEmail,
   clientName,
   dueAt,
+  fps = 24,
   ownerToken,
   originalFilename,
   playbackPath,
   shareId,
+  stage = 'blocking',
   status = 'in_review',
   title,
   versionLabel = 'Version 1',
@@ -212,6 +218,8 @@ export async function createProject({
     client_email: clientEmail,
     client_name: clientName,
     due_at: dueAt,
+    fps,
+    stage,
     status,
     version_label: versionLabel,
     workspace_id: workspaceId

@@ -35,7 +35,7 @@ class AppErrorBoundary extends Component {
       return (
         <div className="flex min-h-screen items-center justify-center px-6">
           <div className="panel w-full max-w-xl p-8 text-center">
-            <p className="label text-amber-100">Reframe</p>
+            <p className="label text-amber-100">Ghostframe</p>
             <h1 className="mt-4 text-2xl font-semibold text-white">
               The app hit a loading issue.
             </h1>

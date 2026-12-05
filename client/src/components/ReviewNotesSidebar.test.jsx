@@ -15,7 +15,9 @@ function renderSidebar(overrides = {}) {
     annotationsAtCurrentTimestampCount: 1,
     annotationsCount: 3,
     currentBucket: 12,
+    currentFrame: 288,
     currentTimestampMs: 12_000,
+    fps: 24,
     deletingAnnotationId: '',
     isOwner: true,
     noteSavePending: false,
@@ -54,7 +56,7 @@ describe('ReviewNotesSidebar', () => {
   it('seeks to the note timestamp and renders the AI translation card', () => {
     const props = renderSidebar();
 
-    fireEvent.click(screen.getAllByRole('button', { name: '00:12' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /F297/ }));
 
     expect(props.onSeek).toHaveBeenCalledWith(12.4);
     expect(
@@ -64,11 +66,19 @@ describe('ReviewNotesSidebar', () => {
     expect(screen.getByText('bolder')).toBeInTheDocument();
   });
 
+  it('labels each note with its frame number and time', () => {
+    renderSidebar();
+
+    const badge = screen.getByRole('button', { name: /F297/ });
+
+    expect(badge).toHaveTextContent('00:12');
+  });
+
   it('submits a new note from the input', async () => {
     const props = renderSidebar({ notes: [] });
 
     await act(async () => {
-      fireEvent.change(screen.getByPlaceholderText(/Add a note at 00:12/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Add a note at F288/i), {
         target: { value: 'Camera move feels abrupt' }
       });
       fireEvent.submit(screen.getByRole('textbox').closest('form'));

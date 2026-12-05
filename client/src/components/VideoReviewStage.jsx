@@ -1,4 +1,7 @@
+import { formatFrame } from '../lib/animation.js';
 import { formatTimestampMs } from '../lib/time.js';
+
+const SPEED_OPTIONS = [0.25, 0.5, 1];
 
 const TOOL_OPTIONS = [
   { id: 'none', label: 'View' },
@@ -11,13 +14,19 @@ export default function VideoReviewStage({
   activeTool,
   canvasContainerRef,
   canvasRef,
+  currentFrame,
   currentTimestampMs,
+  fps,
   isPaused,
+  lastFrame,
   onPause,
   onPlay,
+  onPlaybackRateChange,
   onResumePlayback,
   onSeeked,
+  onStepFrames,
   onToolSelect,
+  playbackRate,
   videoRef,
   videoUrl
 }) {
@@ -69,6 +78,78 @@ export default function VideoReviewStage({
           </p>
         </div>
       )}
+
+      <div
+        aria-label="Frame controls"
+        className="flex flex-wrap items-center gap-3 rounded-[1.5rem] border border-stone-700/70 bg-black/25 px-4 py-3"
+        role="group"
+      >
+        <div className="mr-auto">
+          <p className="label">Frame</p>
+          <p className="mono mt-1 text-lg text-amber-100">
+            {formatFrame(currentFrame)}
+            <span className="text-stone-500"> / {formatFrame(lastFrame)}</span>
+            <span className="ml-3 text-xs text-stone-500">{fps} fps</span>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            aria-label="Back 10 frames"
+            className="mono rounded-full border border-stone-700 px-3 py-2 text-xs text-stone-200 transition hover:border-amber-200/40 hover:text-amber-100"
+            onClick={() => onStepFrames(-10)}
+            type="button"
+          >
+            -10
+          </button>
+          <button
+            aria-label="Previous frame"
+            className="mono rounded-full border border-stone-700 px-3 py-2 text-xs text-stone-200 transition hover:border-amber-200/40 hover:text-amber-100"
+            onClick={() => onStepFrames(-1)}
+            type="button"
+          >
+            -1
+          </button>
+          <button
+            aria-label="Next frame"
+            className="mono rounded-full border border-stone-700 px-3 py-2 text-xs text-stone-200 transition hover:border-amber-200/40 hover:text-amber-100"
+            onClick={() => onStepFrames(1)}
+            type="button"
+          >
+            +1
+          </button>
+          <button
+            aria-label="Forward 10 frames"
+            className="mono rounded-full border border-stone-700 px-3 py-2 text-xs text-stone-200 transition hover:border-amber-200/40 hover:text-amber-100"
+            onClick={() => onStepFrames(10)}
+            type="button"
+          >
+            +10
+          </button>
+        </div>
+
+        <div aria-label="Playback speed" className="flex items-center gap-2" role="group">
+          {SPEED_OPTIONS.map((speed) => (
+            <button
+              aria-pressed={playbackRate === speed}
+              className={`mono rounded-full border px-3 py-2 text-xs transition ${
+                playbackRate === speed
+                  ? 'border-amber-200 bg-amber-100 text-stone-950'
+                  : 'border-stone-700 text-stone-200 hover:border-amber-200/40 hover:text-amber-100'
+              }`}
+              key={speed}
+              onClick={() => onPlaybackRateChange(speed)}
+              type="button"
+            >
+              {speed}x
+            </button>
+          ))}
+        </div>
+
+        <p className="w-full text-xs text-stone-500">
+          Left and right arrow keys step one frame. Hold Shift to step ten.
+        </p>
+      </div>
 
       <div
         className="relative aspect-video overflow-hidden rounded-[1.5rem] border border-stone-700/80 bg-black shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]"

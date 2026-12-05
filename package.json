@@ -30,8 +30,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.reframe.review",
-    "productName": "Reframe",
+    "appId": "com.ghostframe.review",
+    "productName": "Ghostframe",
     "directories": {
       "output": "release"
     },

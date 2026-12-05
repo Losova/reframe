@@ -14,7 +14,7 @@ export default function AppShell({
             <div className="space-y-4">
               <div className="inline-flex items-center gap-3 rounded-full border border-stone-700 bg-black/25 px-4 py-2 text-xs uppercase tracking-[0.32em] text-stone-200">
                 <span className="h-2 w-2 rounded-full bg-amber-300" />
-                Reframe
+                Ghostframe
               </div>
               <div className="space-y-3">
                 <p className="label">{eyebrow}</p>

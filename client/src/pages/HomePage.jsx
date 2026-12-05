@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AppShell from '../components/AppShell.jsx';
+import { DEFAULT_FPS, FPS_OPTIONS, STAGES } from '../lib/animation.js';
 import {
   createBillingCheckoutSession,
   fetchAnnotations,
@@ -124,6 +125,8 @@ export default function HomePage({ config, configLoading, configError }) {
   const [clientName, setClientName] = useState('');
   const [dueAt, setDueAt] = useState('');
   const [versionLabel, setVersionLabel] = useState('Version 1');
+  const [stage, setStage] = useState('blocking');
+  const [fps, setFps] = useState(DEFAULT_FPS);
   const [workspaceName, setWorkspaceName] = useState('My Studio');
   const [billingEmail, setBillingEmail] = useState('');
   const [billingLoading, setBillingLoading] = useState(false);
@@ -148,7 +151,7 @@ export default function HomePage({ config, configLoading, configError }) {
     uploading
   });
   const previewTitle = projectTitle.trim() || 'Snowfall color pass review';
-  const previewBrand = brandName.trim() || workspaceName.trim() || 'Reframe Studio';
+  const previewBrand = brandName.trim() || workspaceName.trim() || 'Ghostframe Studio';
   const previewClient = clientName.trim() || 'Client review guest';
   const previewDeadline = formatDeadlineLabel(dueAt);
   const readyItems = [
@@ -196,6 +199,8 @@ export default function HomePage({ config, configLoading, configError }) {
         clientName,
         dueAt,
         file: selectedFile,
+        fps,
+        stage,
         title: projectTitle.trim(),
         versionLabel
       });
@@ -455,6 +460,34 @@ export default function HomePage({ config, configLoading, configError }) {
                     value={versionLabel}
                   />
                 </div>
+                <label>
+                  <span className="label">Pipeline stage</span>
+                  <select
+                    className="mt-2 w-full rounded-[1rem] border border-stone-700 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-200/40 focus:bg-black/45"
+                    onChange={(event) => setStage(event.target.value)}
+                    value={stage}
+                  >
+                    {STAGES.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span className="label">Frame rate</span>
+                  <select
+                    className="mt-2 w-full rounded-[1rem] border border-stone-700 bg-black/30 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-200/40 focus:bg-black/45"
+                    onChange={(event) => setFps(Number(event.target.value))}
+                    value={fps}
+                  >
+                    {FPS_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="sm:col-span-2">
                   <span className="label">Review Deadline</span>
                   <input

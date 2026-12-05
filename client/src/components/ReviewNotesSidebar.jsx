@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react';
+import { DEFAULT_FPS, formatFrame, timeToFrame } from '../lib/animation.js';
 import { formatTimestampBadge, formatTimestampMs } from '../lib/time.js';
 
 function Spinner() {
@@ -33,8 +34,10 @@ export default function ReviewNotesSidebar({
   annotationsAtCurrentTimestampCount,
   annotationsCount,
   currentBucket,
+  currentFrame = 0,
   currentTimestampMs,
   deletingAnnotationId,
+  fps = DEFAULT_FPS,
   isOwner,
   notes,
   notesLoading,
@@ -78,6 +81,9 @@ export default function ReviewNotesSidebar({
               <p className="label">Current Time</p>
               <p className="mono mt-3 text-xl text-amber-100">
                 {formatTimestampBadge(currentTimestampMs / 1000)}
+                <span className="ml-3 text-base text-stone-400">
+                  {formatFrame(currentFrame)}
+                </span>
               </p>
               <p className="mt-2 text-sm leading-7 text-slate-300">
                 {notes.length} notes saved for this project.
@@ -135,7 +141,7 @@ export default function ReviewNotesSidebar({
                   </div>
                   <p className="font-medium text-stone-100">No feedback captured yet.</p>
                   <p className="mt-2 text-stone-400">
-                    Type a note below and press Enter. Reframe will pin it to the
+                    Type a note below and press Enter. Ghostframe will pin it to the
                     current video timestamp automatically.
                   </p>
                 </div>
@@ -152,7 +158,10 @@ export default function ReviewNotesSidebar({
                       onClick={() => onSeek(note.timestampSeconds)}
                       type="button"
                     >
-                      {formatTimestampBadge(note.timestampSeconds)}
+                      {formatFrame(timeToFrame(note.timestampSeconds, fps))}
+                      <span className="ml-2 text-amber-100/60">
+                        {formatTimestampBadge(note.timestampSeconds)}
+                      </span>
                     </button>
 
                     {isOwner ? (
@@ -227,9 +236,8 @@ export default function ReviewNotesSidebar({
             <input
               className="w-full rounded-[1.05rem] border border-stone-700 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-stone-500 focus:border-amber-200/40 focus:bg-black/45"
               onChange={(event) => setNoteDraft(event.target.value)}
-              placeholder={`Add a note at ${formatTimestampBadge(
-                currentTimestampMs / 1000
-              )} and press Enter`}
+              aria-label="Add a note at the current frame"
+              placeholder={`Add a note at ${formatFrame(currentFrame)} and press Enter`}
               type="text"
               value={noteDraft}
             />

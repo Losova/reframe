@@ -39,7 +39,7 @@ export async function startServer() {
       const port =
         typeof address === 'object' && address?.port ? address.port : config.port;
 
-      console.log(`Reframe server running on http://${host}:${port}`);
+      console.log(`Ghostframe server running on http://${host}:${port}`);
       resolve(server);
     });
   });

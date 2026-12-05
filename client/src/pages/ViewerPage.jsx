@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
+import StageBanner from '../components/StageBanner.jsx';
+import { getStage } from '../lib/animation.js';
 import {
   fetchAnnotations,
   fetchNotes,
@@ -166,7 +168,7 @@ export default function ViewerPage({ config, configError, configLoading }) {
 
   const projectStatus = project?.status ?? 'in_review';
   const brandAccent = project?.brandAccent ?? '#d6a15f';
-  const portalBrand = project?.brandName || 'Reframe Review';
+  const portalBrand = project?.brandName || 'Ghostframe Review';
 
   return (
     <AppShell
@@ -202,6 +204,9 @@ export default function ViewerPage({ config, configError, configLoading }) {
               </span>
               <span className="rounded-full border border-stone-700 bg-black/25 px-3 py-1.5">
                 {project?.versionLabel ?? 'Version 1'}
+              </span>
+              <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-3 py-1.5 text-amber-100">
+                {getStage(project?.stage).label}
               </span>
               {project?.clientName ? (
                 <span className="rounded-full border border-stone-700 bg-black/25 px-3 py-1.5">
@@ -282,6 +287,7 @@ export default function ViewerPage({ config, configError, configLoading }) {
 
         {!loading && !error ? (
           <div className="grid gap-6">
+            <StageBanner stageId={project?.stage} />
             <Suspense
               fallback={
                 <div className="rounded-[1.75rem] border border-white/10 bg-black/20 px-6 py-24 text-center">
@@ -292,6 +298,7 @@ export default function ViewerPage({ config, configError, configLoading }) {
             >
               <AnnotationPlayer
                 annotationBucketMs={config?.annotationBucketMs ?? 250}
+                fps={project?.fps ?? 24}
                 isOwner={isOwner}
                 openAiConfigured={config?.openAiConfigured ?? false}
                 ownerToken={ownerToken}

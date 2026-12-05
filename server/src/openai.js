@@ -1,7 +1,24 @@
-const TRANSLATION_SYSTEM_PROMPT =
-  'You are a creative director helping animators understand client feedback. ' +
-  'Convert this vague client note into clear actionable creative direction. ' +
+import { describeStageFocus } from './animation.js';
+
+const TRANSLATION_BASE_PROMPT =
+  'You are an animation director helping an animator understand client feedback. ' +
+  'The client is usually not an animator, so their note may be vague or use non technical words. ' +
+  'Translate it into concrete animation direction using the right vocabulary: timing, spacing, ' +
+  'easing, anticipation, overlap, follow through, arcs, holds, squash and stretch, staging, ' +
+  'silhouette, and appeal. Name the specific principle a change touches when it helps. ' +
+  'Never invent details about the shot that the note does not support. If the note is too vague to ' +
+  'act on, say what to ask the client in one of the actions. ' +
   'Return JSON only: { summary: string, actions: string[], tone: string }.';
+
+export function buildTranslationPrompt(stage) {
+  return (
+    `${TRANSLATION_BASE_PROMPT} ` +
+    `This shot is currently at the ${stage ?? 'blocking'} stage, where the review should focus on ` +
+    `${describeStageFocus(stage)} ` +
+    'If the note asks for something that belongs to a later stage, say so in the first action and ' +
+    'suggest how to explain that to the client.'
+  );
+}
 
 const TRANSLATION_SCHEMA = {
   additionalProperties: false,
@@ -58,22 +75,22 @@ function inferTone(noteText) {
   return 'clearer';
 }
 
-export function translateNoteOffline({ noteText }) {
+export function translateNoteOffline({ noteText, stage }) {
   const notePreview = normalizeNotePreview(noteText);
   const tone = inferTone(notePreview);
 
   return {
     actions: [
-      'Identify the exact shot element the note refers to before revising.',
-      'Make one focused pass that addresses the note without changing unrelated animation.',
-      'Compare the updated frame against the previous version to confirm the intent reads clearly.'
+      'Identify the exact frames and the element the note refers to before revising.',
+      `Check what belongs to the ${stage ?? 'blocking'} stage: ${describeStageFocus(stage)}`,
+      'Make one focused pass on timing and spacing first, then compare it against the previous version.'
     ],
     summary: `Turn the feedback "${notePreview}" into a focused revision pass with a ${tone} creative direction.`,
     tone
   };
 }
 
-export async function translateNoteWithOpenAI({ apiKey, noteText }) {
+export async function translateNoteWithOpenAI({ apiKey, noteText, stage }) {
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
@@ -82,7 +99,7 @@ export async function translateNoteWithOpenAI({ apiKey, noteText }) {
     },
     body: JSON.stringify({
       model: 'gpt-4o',
-      instructions: TRANSLATION_SYSTEM_PROMPT,
+      instructions: buildTranslationPrompt(stage),
       input: [
         {
           role: 'user',

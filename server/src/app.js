@@ -6,6 +6,7 @@ import express from 'express';
 import helmet from 'helmet';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
+import { normalizeFps, normalizeProjectStage } from './animation.js';
 import { config } from './config.js';
 import {
   isValidAiTranslation,
@@ -362,7 +363,7 @@ export function createApp({
   app.get('/api/config', (_request, response) => {
     response.json({
       annotationBucketMs: runtimeConfig.annotationBucketMs,
-      appName: 'Reframe',
+      appName: 'Ghostframe',
       billingConfigured: isStripeConfigured(runtimeConfig),
       monthlyPriceUsd: runtimeConfig.monthlyPriceUsd,
       openAiConfigured: Boolean(
@@ -770,9 +771,10 @@ export function createApp({
         const aiTranslation = runtimeConfig.openaiApiKey
           ? await translateNoteWithOpenAI({
               apiKey: runtimeConfig.openaiApiKey,
-              noteText
+              noteText,
+              stage: request.project?.stage
             })
-          : translateNoteOffline({ noteText });
+          : translateNoteOffline({ noteText, stage: request.project?.stage });
         const note = await services.updateTimestampedNoteTranslation({
           aiTranslation,
           noteId: request.params.noteId,
@@ -817,6 +819,8 @@ export function createApp({
     const status = normalizeProjectStatus(request.body?.status);
     const versionLabel =
       normalizeOptionalText(request.body?.versionLabel, 40) ?? 'Version 1';
+    const stage = normalizeProjectStage(request.body?.stage);
+    const fps = normalizeFps(request.body?.fps);
 
     try {
       const playbackPath = await services.uploadVideoToStorage(shareId, request.file.path);
@@ -830,6 +834,8 @@ export function createApp({
         originalFilename: request.file.originalname,
         playbackPath,
         shareId,
+        fps,
+        stage,
         status,
         title,
         versionLabel

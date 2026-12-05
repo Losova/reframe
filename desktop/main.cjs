@@ -6,7 +6,7 @@ const DESKTOP_PORT = 37817;
 
 function getEnvTemplate() {
   return [
-    '# Reframe runs locally by default. No Supabase or OpenAI keys are required.',
+    '# Ghostframe runs locally by default. No Supabase or OpenAI keys are required.',
     'STORAGE_MODE=local',
     'AI_FALLBACK_ENABLED=true',
     '# Optional cloud mode:',
@@ -58,7 +58,7 @@ function createWindow(serverUrl) {
     minHeight: 720,
     minWidth: 1080,
     show: false,
-    title: 'Reframe',
+    title: 'Ghostframe',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -87,8 +87,8 @@ async function startDesktopApp() {
       buttons: ['Open .env file', 'Quit'],
       defaultId: 0,
       detail:
-        `${error.message}\n\nReframe runs locally by default and does not require Supabase or OpenAI keys. Its optional environment file is here:\n${envPath}`,
-      message: 'Reframe could not start',
+        `${error.message}\n\nGhostframe runs locally by default and does not require Supabase or OpenAI keys. Its optional environment file is here:\n${envPath}`,
+      message: 'Ghostframe could not start',
       type: 'error'
     });
 
